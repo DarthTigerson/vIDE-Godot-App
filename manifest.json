@@ -2,7 +2,7 @@
   "id": "godot",
   "name": "Godot",
   "description": "Run Godot projects from the sidebar, and let agents check scripts, run scenes and take screenshots.",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "apiVersion": 1,
   "minVide": "0.3.0",
   "renderer": "renderer.js",
