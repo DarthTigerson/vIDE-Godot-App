@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { LiveView } from './LiveView'
 import { getVide } from './vide'
 
 const btnClass =
@@ -67,6 +68,9 @@ export function RunPage({ projectDir, name, scene }: { projectDir: string; name:
             </button>
           </div>
         </div>
+      </div>
+      <div className="flex-[2] min-h-0 px-6 pb-4">
+        <LiveView streamId={streamId} running={running} />
       </div>
       <div className="flex-1 min-h-0 px-6 pb-6">
         <View start={start} streamKey={streamId} zoomKey="godot-run" placeholder="Starting Godot…" />

@@ -49,6 +49,8 @@ execFileSync(
 )
 
 cpSync(p('manifest.json'), p('dist/manifest.json'))
+// The live bridge Godot runs as its main loop for run tabs (see main/godot.ts liveRunArgs).
+cpSync(p('src/godot/live_bridge.gd'), p('dist/live_bridge.gd'))
 // Everything in assets/ (icon, screenshots) ships; store/README.md is the Store's About text.
 cpSync(p('assets'), p('dist/assets'), { recursive: true })
 cpSync(p('store/README.md'), p('dist/README.md'))

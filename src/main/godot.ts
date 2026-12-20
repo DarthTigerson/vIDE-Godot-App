@@ -118,6 +118,16 @@ export function readProjectName(projectDir: string): string {
   return basename(projectDir)
 }
 
+// A run tab launches the game through the live bridge (live_bridge.gd, shipped
+// next to main.js), which loads the scene and streams frames on `port`.
+export function liveRunArgs(projectDir: string, bridgePath: string, port: number, scene?: string | null): string[] {
+  return [
+    '--path', projectDir, '-s', bridgePath, '--',
+    `--vide-live-port=${port}`,
+    ...(scene ? [`--vide-live-scene=${toResPath(scene, projectDir)}`] : []),
+  ]
+}
+
 // Accepts res://x.tscn, a project-relative path or an absolute path inside the project.
 export function toResPath(scene: string, projectDir: string): string {
   const s = scene.trim()

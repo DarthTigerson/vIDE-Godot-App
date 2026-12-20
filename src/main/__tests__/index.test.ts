@@ -49,7 +49,7 @@ describe('main activate', () => {
   const call = (m: string, p: unknown, windowId = 1) => f.handlers.get(m)!(p, { windowId })
 
   it('registers every handler and tool', () => {
-    for (const m of ['configure', 'info', 'openEditor', 'run', 'stopRun']) expect(f.handlers.has(m), m).toBe(true)
+    for (const m of ['configure', 'info', 'openEditor', 'run', 'stopRun', 'livePort']) expect(f.handlers.has(m), m).toBe(true)
     expect([...f.tools.keys()]).toEqual(['godot_check', 'godot_run', 'godot_screenshot'])
   })
 
@@ -70,12 +70,16 @@ describe('main activate', () => {
   it('run streams output to the requesting window and stopRun kills it', async () => {
     await call('run', { streamId: 's1', projectDir: root, scene: null }, 7)
     const s = f.spawns[0]
-    expect(s.args).toEqual(['--path', root])
+    expect(s.args).toEqual(['--path', root, '-s', expect.stringMatching(/live_bridge\.gd$/), '--', expect.stringMatching(/^--vide-live-port=\d+$/)])
     expect(s.opts).toEqual({ windowId: 7 })
     s.h.onStdout!('hi')
     expect(f.emits).toContainEqual({ event: 'run:data', payload: { streamId: 's1', data: 'hi' }, opts: { windowId: 7 } })
+    const port = Number(s.args.at(-1)!.split('=')[1])
+    expect(f.emits).toContainEqual({ event: 'run:live', payload: { streamId: 's1', port }, opts: { windowId: 7 } })
+    expect(await call('livePort', { streamId: 's1' }, 7)).toBe(port)
     call('stopRun', { streamId: 's1' })
     expect(s.kill).toHaveBeenCalled()
+    expect(await call('livePort', { streamId: 's1' }, 7)).toBeNull()
   })
 
   it('closing a window kills its runs', async () => {

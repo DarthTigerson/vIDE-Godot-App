@@ -1,7 +1,21 @@
 // main.js entry: registers the Godot agent tools and the handlers the panel and
 // run tabs call. Never imports electron.
+import { createServer } from 'node:net'
+import { join } from 'node:path'
 import type { MainVideApi } from '../vide'
 import * as g from './godot'
+
+// Asks the OS for an unused localhost port for the live bridge to listen on.
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = createServer()
+    srv.once('error', reject)
+    srv.listen(0, '127.0.0.1', () => {
+      const { port } = srv.address() as { port: number }
+      srv.close(() => resolve(port))
+    })
+  })
+}
 
 type Handle = { kill(): void }
 type ToolFn = (args: Record<string, unknown>, windowId?: number) => Promise<string>
@@ -63,7 +77,7 @@ export function activate(vide: MainVideApi): void {
   })
 
   // ---- runs: one game process per streamId, output streamed to the requesting window ----
-  const runs = new Map<string, { proc: Handle; windowId: number }>()
+  const runs = new Map<string, { proc: Handle; windowId: number; port: number }>()
 
   function stopRun(streamId: string): void {
     const entry = runs.get(streamId)
@@ -84,7 +98,8 @@ export function activate(vide: MainVideApi): void {
       vide.app.emit('run:exit', { streamId, code: 1 }, { windowId })
       return
     }
-    const args = ['--path', projectDir, ...(scene ? [g.toResPath(scene, projectDir)] : [])]
+    const port = await freePort()
+    const args = g.liveRunArgs(projectDir, join(__dirname, 'live_bridge.gd'), port, scene)
     const proc = vide.process.spawn(
       bin,
       args,
@@ -99,10 +114,13 @@ export function activate(vide: MainVideApi): void {
       },
       { windowId },
     )
-    runs.set(streamId, { proc, windowId })
+    runs.set(streamId, { proc, windowId, port })
+    vide.app.emit('run:live', { streamId, port }, { windowId })
   })
 
   handle('stopRun', ({ streamId }: { streamId: string }) => stopRun(streamId))
+  // The run tab's live view may mount after run:live was emitted, so it can also ask.
+  handle('livePort', ({ streamId }: { streamId: string }) => runs.get(streamId)?.port ?? null)
 
   vide.windows.onClose((windowId) => {
     projects.delete(windowId)
