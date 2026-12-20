@@ -1,0 +1,67 @@
+{
+  "id": "godot",
+  "name": "Godot",
+  "description": "Run Godot projects from the sidebar, and let agents check scripts, run scenes and take screenshots.",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "minVide": "0.3.0",
+  "renderer": "renderer.js",
+  "main": "main.js",
+  "style": "style.css",
+  "icon": "assets/icon.svg",
+  "contributes": {
+    "sidebarPanel": {
+      "title": "Godot"
+    },
+    "settingsPage": {
+      "title": "Godot"
+    },
+    "tabKinds": [
+      "run"
+    ],
+    "commands": true,
+    "notifications": false,
+    "agentTools": true
+  },
+  "agentTools": {
+    "instructions": "Godot tools run the Godot 4 CLI against a project folder (the one holding project.godot). project_path defaults to the project open in vIDE. Typical loop after editing .gd or .tscn files: godot_check to catch parse errors in every script, then godot_run to load a scene headless for some frames and collect runtime errors, then godot_screenshot to see what the scene actually renders. godot_screenshot returns the path of a PNG on disk: read that file with your file-reading tool to view the image. A screenshot opens a game window for a few seconds and renders frames slower than real time, so keep frames small. Godot reports most errors on stderr with exit code 0, so trust the diagnostics these tools return, not the exit code.",
+    "tools": [
+      {
+        "name": "godot_check",
+        "description": "Import the project, then parse every .gd script with --check-only. Returns the errors and warnings found, with res:// file and line. Use after editing scripts.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project_path": { "type": "string", "description": "Absolute path to the folder holding project.godot (default: the project open in vIDE)" }
+          }
+        }
+      },
+      {
+        "name": "godot_run",
+        "description": "Run the main scene (or a given scene) headless for a number of frames, then quit. Returns runtime errors and warnings plus the tail of print() output. No window and no rendering: use it to catch script errors, missing nodes and bad resource paths.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project_path": { "type": "string", "description": "Absolute path to the folder holding project.godot (default: the project open in vIDE)" },
+            "scene": { "type": "string", "description": "Scene to run, as res://path.tscn or a path relative to the project (default: the main scene)" },
+            "frames": { "type": "number", "description": "Main-loop iterations before quitting (default 120, max 3600)" }
+          }
+        }
+      },
+      {
+        "name": "godot_screenshot",
+        "description": "Render the main scene (or a given scene) for a number of frames in a real window with Godot's movie writer, and save the last frame as a PNG. Returns the PNG path plus any errors. Read the PNG to see layout, camera framing, lighting and materials.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project_path": { "type": "string", "description": "Absolute path to the folder holding project.godot (default: the project open in vIDE)" },
+            "scene": { "type": "string", "description": "Scene to render, as res://path.tscn or a path relative to the project (default: the main scene)" },
+            "frames": { "type": "number", "description": "Frames to render at 30 fps before capturing (default 30, max 120)" },
+            "width": { "type": "number", "description": "Width in pixels (default 1280)" },
+            "height": { "type": "number", "description": "Height in pixels (default 720)" }
+          }
+        }
+      }
+    ]
+  }
+}
